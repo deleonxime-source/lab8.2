@@ -47,7 +47,23 @@ app.post('/api/employees', async (req, res) => {
   } catch (e) { res.status(500).json({ error: 'Failed to create employee' }); }
 });
 
-const port = process.env.PORT || 4000;
+app.get('/api/employees/:id', async (req, res) => {
+  const row = await Employee.findByPk(req.params.id);
+  if (!row) return res.status(404).json({ error: 'Not found' });
+  res.json(row);
+});
+
+app.put('/api/employees/:id', async (req, res) => {
+  await Employee.update(req.body, { where: { employee_id: req.params.id } });
+  res.json({ message: 'updated' });
+});
+
+app.delete('/api/employees/:id', async (req, res) => {
+  await Employee.destroy({ where: { employee_id: req.params.id } });
+  res.json({ message: 'deleted' });
+});
+
+const port = process.env.PORT || 5001;
 try {
   await sequelize.authenticate();
   app.listen(port, () => console.log(`API listening on :${port}`));
@@ -55,3 +71,4 @@ try {
   console.error('DB connection failed', err);
   process.exit(1);
 }
+
